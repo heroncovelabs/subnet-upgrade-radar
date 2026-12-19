@@ -77,8 +77,11 @@ def _test_paths(values: Any) -> list[str]:
         raise ValueError("test_paths must be a sequence of strings")
     paths = []
     for index, value in enumerate(values):
-        if not isinstance(value, str) or not value.strip() or "\n" in value:
+        if not isinstance(value, str) or not value.strip() or not value.isprintable():
             raise ValueError(f"test_paths[{index}] must be a non-empty single-line string")
+        if value.strip().startswith("-"):
+            # pytest would parse the path as a command-line option.
+            raise ValueError(f"test_paths[{index}] must not start with '-'")
         paths.append(value.strip())
     if not paths:
         raise ValueError("test_paths must not be empty")
